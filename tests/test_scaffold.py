@@ -51,8 +51,9 @@ def test_render_models_yaml_roles_then_alternatives(manifest_dict):
 
 def test_render_models_yaml_unknown_wire_lists_known(manifest_dict):
     manifest_dict["models"]["alternatives"]["daily"] = "local/sc117"
+    manifest = Manifest.model_validate(manifest_dict)
     with pytest.raises(UnknownWire, match="extend farga_core.wires.WIRES"):
-        render_models_yaml(Manifest.model_validate(manifest_dict))
+        render_models_yaml(manifest)
 
 
 def test_first_feature_is_seeded_from_the_concept(tmp_path):
@@ -129,7 +130,8 @@ def test_android_scaffold_keeps_nested_dirs(tmp_path):
 
 def test_ensure_gitignore_idempotent():
     once = ensure_gitignore("harness/backup/\n")
-    assert ".farga/" in once and ".env" in once
+    assert ".farga/" in once
+    assert ".env" in once
     twice = ensure_gitignore(once)
     assert twice == once
     assert twice.count(GITIGNORE_BLOCK) == 1

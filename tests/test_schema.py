@@ -41,8 +41,9 @@ def test_size_L_requires_gauntlet(manifest_dict):
 
 
 def test_unknown_role_refused():
+    models = Manifest.model_validate(VALID_MANIFEST).models
     with pytest.raises(KeyError, match="unknown role"):
-        Manifest.model_validate(VALID_MANIFEST).models.by_role("chef")
+        models.by_role("chef")
 
 
 def test_defaults_fill_in(manifest_dict):

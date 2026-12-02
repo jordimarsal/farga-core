@@ -20,7 +20,8 @@ def test_null_results_cite_fleet_eval_commits() -> None:
 def test_planner_null_carries_speed_tiebreak_policy() -> None:
     """Sota el nul, el desempat és velocitat: qwen36 sí, qwen4b mai."""
     null = NULL_RESULTS["planner"]
-    assert "qwen36" in null and "207 t/s" in null
+    assert "qwen36" in null
+    assert "207 t/s" in null
     assert "MAI el qwen4b" in null
     assert "POLITICA de desempat" in null  # mai disfressat d'evidencia
 

@@ -46,8 +46,11 @@ NULL_RESULTS: dict[str, str] = {
     ),
 }
 
+# S5-collapsed default: the fleet's only surviving implementer signal.
+DEFAULT_MODEL = "local/gemma4"
+
 WHY_BENCH: dict[str, str] = {
-    "local/gemma4": (
+    DEFAULT_MODEL: (
         "fleet-eval dispatch 2026-11-15: unic 10/10 (implementar) + 10/10 "
         "(reproduir) — l'unic senyal de rol que va sobreviure les portes del "
         "23-11. Com a ressenyador de defectes reals NO: C2 6/33 (0.18). "
@@ -84,7 +87,7 @@ WHY_BENCH: dict[str, str] = {
 # a manifest (see default_models). No "planner" entry: planning is not routed
 # per model (NULL_RESULTS["planner"]).
 DISPATCH_MAP: dict[str, str] = {
-    "worker": "local/gemma4",
+    "worker": DEFAULT_MODEL,
     "reviewer": "local/strata",
 }
 
@@ -94,7 +97,7 @@ def why_for(model: str, all_same_server: bool) -> str:
     return f"{S5_RULE}. {base}" if all_same_server else base
 
 
-def default_models(preferred: str = "local/gemma4") -> Models:
+def default_models(preferred: str = DEFAULT_MODEL) -> Models:
     """S5-collapsed defaults: every role on `preferred`, dispatch map as alternatives.
 
     The planner field stays for BW_ROLE_* compatibility (buildwright expects the

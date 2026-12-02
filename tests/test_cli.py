@@ -142,7 +142,8 @@ def test_route_debrief_verbatim(tmp_path, monkeypatch):
     assert rc == 0
     saved = Path(".farga/proposal.txt").read_text(encoding="utf-8")
     assert "+ BW_ROLE_REVIEWER=local/strata" in saved
-    assert "why run:" in saved and "why bench:" in saved  # evidence preserved verbatim
+    assert "why run:" in saved
+    assert "why bench:" in saved  # evidence preserved verbatim
 
 
 def test_route_debrief_without_plus_lines_refused(tmp_path, monkeypatch):

@@ -63,7 +63,7 @@ CATALOG: dict = {
 }
 
 
-@pytest.fixture()
+@pytest.fixture
 def manifest_dict() -> dict:
     return copy.deepcopy(VALID_MANIFEST)
 

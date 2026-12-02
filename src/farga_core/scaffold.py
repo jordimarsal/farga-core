@@ -107,13 +107,19 @@ def _run(cmd: list[str], cwd: Path | None = None) -> int:
 # The harness detects the stack from files and verifies a test framework before it
 # reports "Environment ready". A new project must ship those files from `up`, otherwise
 # the first session starts with a red gate. These files are permanent and committed.
+TSCONFIG_JSON = "tsconfig.json"
+PACKAGE_JSON = "package.json"
+PYPROJECT_TOML = "pyproject.toml"
+GO_MOD = "go.mod"
+CARGO_TOML = "Cargo.toml"
+
 STACK_MARKERS: dict[str, tuple[str, ...]] = {
-    "typescript": ("tsconfig.json", "package.json"),
-    "node": ("package.json",),
-    "python": ("pyproject.toml", "tests"),
-    "go": ("go.mod",),
+    "typescript": (TSCONFIG_JSON, PACKAGE_JSON),
+    "node": (PACKAGE_JSON,),
+    "python": (PYPROJECT_TOML, "tests"),
+    "go": (GO_MOD,),
     "java": ("pom.xml",),
-    "rust": ("Cargo.toml",),
+    "rust": (CARGO_TOML,),
     "android": ("build.gradle", "app/src/main/AndroidManifest.xml"),
     "generic": (),
 }
@@ -163,11 +169,11 @@ def stack_scaffold_files(language: str, project_name: str) -> dict[str, str]:
             },
         }
         files = {
-            "package.json": json.dumps(package, indent=2) + "\n",
+            PACKAGE_JSON: json.dumps(package, indent=2) + "\n",
             "tests/smoke.test.mjs": _SMOKE_MJS,
         }
         if language == "typescript":
-            files["tsconfig.json"] = (
+            files[TSCONFIG_JSON] = (
                 json.dumps(
                     {
                         "compilerOptions": {
@@ -186,7 +192,7 @@ def stack_scaffold_files(language: str, project_name: str) -> dict[str, str]:
         return files
     if language == "python":
         return {
-            "pyproject.toml": (
+            PYPROJECT_TOML: (
                 "[project]\n"
                 f'name = "{project_name}"\n'
                 'version = "0.1.0"\n'
@@ -198,12 +204,12 @@ def stack_scaffold_files(language: str, project_name: str) -> dict[str, str]:
         }
     if language == "go":
         return {
-            "go.mod": f"module {project_name}\n\ngo 1.22\n",
+            GO_MOD: f"module {project_name}\n\ngo 1.22\n",
             "smoke_test.go": _SMOKE_GO,
         }
     if language == "rust":
         return {
-            "Cargo.toml": (
+            CARGO_TOML: (
                 f'[package]\nname = "{project_name}"\nversion = "0.1.0"\nedition = "2021"\n'
             ),
             "tests/smoke.rs": _SMOKE_RS,
@@ -262,6 +268,31 @@ def seed_first_feature(project: Path) -> dict[str, object] | None:
     return feature
 
 
+def _touch_marker(project: Path, relative: str) -> Path | None:
+    """Create an empty stack marker (file or dir); None when it is already there."""
+    path = project / relative
+    if relative == "tests" and path.is_dir():
+        return None
+    if path.exists():
+        return None
+    if relative == "tests" or relative.endswith("/"):
+        path.mkdir(parents=True, exist_ok=True)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}\n" if path.suffix == ".json" else "", encoding="utf-8")
+    return path
+
+
+def _write_scaffold_file(project: Path, relative: str, content: str) -> Path | None:
+    """Write a real scaffold file; None when the project already has one."""
+    path = project / relative
+    if path.exists():
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
 def ensure_stack_scaffold(project: Path, language: str) -> list[Path]:
     """Create the permanent stack files; return the ones this run created."""
     created: list[Path] = []
@@ -269,24 +300,13 @@ def ensure_stack_scaffold(project: Path, language: str) -> list[Path]:
     for relative in STACK_MARKERS.get(language, ()):
         if relative in real_files:
             continue  # real content is written below, not an empty marker
-        path = project / relative
-        if relative in ("tests",) and path.is_dir():
-            continue
-        if path.exists():
-            continue
-        if relative.endswith("/") or relative == "tests":
-            path.mkdir(parents=True, exist_ok=True)
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("{}\n" if path.suffix == ".json" else "", encoding="utf-8")
-        created.append(path)
-    for relative, content in stack_scaffold_files(language, project.name).items():
-        path = project / relative
-        if path.exists():
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
-        created.append(path)
+        path = _touch_marker(project, relative)
+        if path is not None:
+            created.append(path)
+    for relative, content in real_files.items():
+        path = _write_scaffold_file(project, relative, content)
+        if path is not None:
+            created.append(path)
     return created
 
 
@@ -297,17 +317,17 @@ SCAFFOLD_COMMIT_PATHS = (
     ".opencode",
     "docs",
     "harness",
-    "pyproject.toml",
+    PYPROJECT_TOML,
     "farga.yaml",
     "concept.md",
     "profile.md",
     ".gitignore",
     "models.yaml",
-    "package.json",
-    "tsconfig.json",
+    PACKAGE_JSON,
+    TSCONFIG_JSON,
     "tests",
-    "go.mod",
-    "Cargo.toml",
+    GO_MOD,
+    CARGO_TOML,
     "pom.xml",
     "build.gradle",
     "app",

@@ -18,24 +18,27 @@ class Wire:
     context_window: int
 
 
+# llama.cpp slot server (port 8999): the fleet's working horses live here.
+LLAMA_8999_URL = "http://127.0.0.1:8999/v1"
+
 WIRES: dict[str, Wire] = {
     "local/inkling2": Wire(
-        base_url="http://127.0.0.1:8999/v1",
+        base_url=LLAMA_8999_URL,
         model="Inkling-2-Mini-UD-Q4_K_M",
         context_window=65536,  # 1 slot; el pin del .txt (tensor-split 0.25,1) no aguanta mes buffers de calcul
     ),
     "local/gemma4": Wire(
-        base_url="http://127.0.0.1:8999/v1",
+        base_url=LLAMA_8999_URL,
         model="gemma-4-26B-A4B-it-UD-Q5_K_XL",
         context_window=184748,  # per slot with 2 slots (live pin)
     ),
     "local/qwen36": Wire(
-        base_url="http://127.0.0.1:8999/v1",
+        base_url=LLAMA_8999_URL,
         model="qwen36-35b-distill-mxfp4_moe",
         context_window=49061,  # per slot with 2 slots
     ),
     "local/qwen38": Wire(
-        base_url="http://127.0.0.1:8999/v1",
+        base_url=LLAMA_8999_URL,
         model="Qwen3.8-27B-UD-Q3_K_XL",
         context_window=131072,  # per slot with 2 slots (its -c pin is 262144)
     ),
