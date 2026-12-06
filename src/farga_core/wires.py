@@ -42,10 +42,20 @@ WIRES: dict[str, Wire] = {
         model="Qwen3.8-27B-UD-Q3_K_XL",
         context_window=131072,  # per slot with 2 slots (its -c pin is 262144)
     ),
+    "local/qwen4": Wire(
+        base_url=LLAMA_8999_URL,
+        model="Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002",
+        context_window=1048576,  # pin en viu (2026-12-06): el context natiu 1M sencer; experts a RAM via -ot, kv q8_0
+    ),
     "local/strata": Wire(
         base_url="http://127.0.0.1:8080/v1",
         model="qwen3.8-flash-next-iq3_xxs",
         context_window=131072,
+    ),
+    "local/strata-qwen4": Wire(
+        base_url="http://127.0.0.1:8080/v1",
+        model="qwen4-35b-a3b-q4km",
+        context_window=262144,  # per slot; 2 slots (clau "parallel" del json)
     ),
 }
 

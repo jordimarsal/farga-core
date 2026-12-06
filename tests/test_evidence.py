@@ -11,9 +11,13 @@ def test_no_planner_entry_in_dispatch_map() -> None:
 
 def test_null_results_cite_fleet_eval_commits() -> None:
     """Cada senyal mort porta la seva cita (commit de fleet-eval)."""
-    assert "6a5bb2f" in NULL_RESULTS["planner"]
-    assert "775120f" in NULL_RESULTS["reviewer"]
+    # el NULL del planner es va REOBRIR el 2026-12-06 (sandboxes trencats al
+    # 23-11): la cita vigent es la re-mesura reparada, i l'antiga queda com a
+    # historial no citable
+    assert "0feacc7" in NULL_RESULTS["planner"]
+    assert "NO es citable" in NULL_RESULTS["planner"]
     assert "P2b" in NULL_RESULTS["planner"]
+    assert "775120f" in NULL_RESULTS["reviewer"]
     assert "McNemar" in NULL_RESULTS["reviewer"]
 
 
@@ -23,7 +27,9 @@ def test_planner_null_carries_speed_tiebreak_policy() -> None:
     assert "qwen36" in null
     assert "207 t/s" in null
     assert "MAI el qwen4b" in null
-    assert "POLITICA de desempat" in null  # mai disfressat d'evidencia
+    assert "POLITICA vigent" in null  # mai disfressat d'evidencia
+    # el reobriment exigeix flota completa abans d'enrutar per model
+    assert "flota completa" in null
 
 
 def test_default_models_keeps_bw_role_compat_and_alternatives() -> None:
