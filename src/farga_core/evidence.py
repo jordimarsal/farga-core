@@ -45,11 +45,17 @@ NULL_RESULTS: dict[str, str] = {
         "executor fix qwen38 (fleet-eval 0feacc7): pla huma 16/20 a P01 (0.80), "
         "Huihui 17/20 (0.85), qwen4 19/20 (0.95, record). La variancia entre "
         "models ara existeix pero qwen4 es tot-o-res (4 tasques a zero, total "
-        "130/359 = 36.2%). POLITICA vigent: el planning no s'enruta per model "
-        "fins que un passeig de flota completa (tots els planners, mateix "
-        "executor, mateix corpus reparat) ho justifiqui. El fa l'agent de la "
-        "sessio. Desempat sota nul, si algú aïlla el rol per velocitat: qwen36 "
-        "(207 t/s); MAI el qwen4b — ultim a P v2 i col·lapse 0/20 a P01."
+        "130/359 = 36.2%). "
+        "EXPERIMENT THINKING (2026-12-07): els plans de qwen4 regenerats amb "
+        "thinking ON (effort default high; les runs anteriors el forçaven a "
+        "off) mouen P06 de 0/6 a 6/6 (1.00, causal) pero P02/P19 segueixen a "
+        "zero i P17 repeteix 107/130 exacte — total 136/359 (37.9%). El "
+        "thinking canvia l'executabilitat PER TASCA, no es un unlock global. "
+        "POLITICA vigent: el planning no s'enruta per model fins que un passeig "
+        "de flota completa (tots els planners, mateix executor, mateix corpus "
+        "reparat) ho justifiqui. El fa l'agent de la sessio. Desempat sota "
+        "nul, si algú aïlla el rol per velocitat: qwen36 (207 t/s); MAI el "
+        "qwen4b — ultim a P v2 i col·lapse 0/20 a P01."
     ),
     "reviewer": (
         "SENVAL PLA (C2 n=33, fleet-eval 775120f): banda 0.12-0.33, McNemar "
@@ -105,8 +111,10 @@ WHY_BENCH: dict[str, str] = {
         "B 10/10 (nomes gemma4 i els Inkling), C 0.71, D 6/7, E 0.95 COMPLET. "
         "Planner: P 0.55 (12/23, f1 0.475) RECORD en paper; P2b 36.2% TOT-O-RES "
         "(P01 0.95 i P17 0.82 son records, pero P02/P06/P19 a zero) - per a "
-        "planificar amb ell, mira NULL_RESULTS['planner']. També a Strata "
-        "(local/strata-qwen4, UD-Q4_K_M): 189 t/s, MTP + visio."
+        "planificar amb ell, mira NULL_RESULTS['planner']. Experiment thinking "
+        "(2026-12-07): amb effort high el pla de P06 pasa de 0/6 a 6/6 (causal) "
+        "i el total puja a 37.9% - els plans febles de P02/P19 no milloren. "
+        "També a Strata (local/strata-qwen4, UD-Q4_K_M): 189 t/s, MTP + visio."
     ),
 }
 
