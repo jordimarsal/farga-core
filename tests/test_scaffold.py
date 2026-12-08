@@ -128,6 +128,49 @@ def test_android_scaffold_keeps_nested_dirs(tmp_path):
     assert (project / "build.gradle").exists()
 
 
+def test_gdscript_scaffold_is_a_loadable_godot_project(tmp_path):
+    project = tmp_path / "gd-proj"
+    project.mkdir()
+
+    created = ensure_stack_scaffold(project, "gdscript")
+
+    # Engine minimum: parseable project.godot naming the bare main scene.
+    godot = (project / "project.godot").read_text(encoding="utf-8")
+    assert 'config/name="gd-proj"' in godot
+    assert 'run/main_scene="res://ui/main.tscn"' in godot
+    assert (project / "ui" / "main.tscn").is_file()
+    assert (project / ".gitignore").is_file()
+    assert (project / "project.godot") in created
+    # The house layout exists and survives git (gitkeep in empty dirs).
+    for house in ("core/defs", "app", "data", "locale", "assets"):
+        assert (project / house / ".gitkeep").is_file(), house
+    # tests/ holds the runner README, not a marker.
+    readme = (project / "tests" / "README.md").read_text(encoding="utf-8")
+    assert "gdUnit4" in readme
+    assert "GUT" in readme
+
+
+def test_gdscript_scaffold_smoke_gate_passes_headless(tmp_path):
+    """The engine itself must accept the scaffolded project (R14 evidence, live)."""
+    import shutil
+    import subprocess
+
+    if shutil.which("godot") is None:
+        pytest.skip("godot not on PATH — live smoke needs the toolchain")
+    project = tmp_path / "gd-live"
+    project.mkdir()
+    ensure_stack_scaffold(project, "gdscript")
+
+    result = subprocess.run(
+        ["godot", "--headless", "--path", str(project), "--quit"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr or result.stdout
+
+
 def test_ensure_gitignore_idempotent():
     once = ensure_gitignore("harness/backup/\n")
     assert ".farga/" in once

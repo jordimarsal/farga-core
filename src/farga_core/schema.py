@@ -50,6 +50,7 @@ class Language(str, Enum):
     java = "java"
     rust = "rust"
     android = "android"
+    gdscript = "gdscript"
     generic = "generic"
 
 

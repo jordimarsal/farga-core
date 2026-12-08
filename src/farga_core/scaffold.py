@@ -121,6 +121,7 @@ STACK_MARKERS: dict[str, tuple[str, ...]] = {
     "java": ("pom.xml",),
     "rust": (CARGO_TOML,),
     "android": ("build.gradle", "app/src/main/AndroidManifest.xml"),
+    "gdscript": ("project.godot",),
     "generic": (),
 }
 
@@ -154,6 +155,50 @@ fn scaffold_is_ready() {
     assert_eq!(1 + 1, 2);
 }
 """
+
+# Bare root scene: the smoke gate (`godot --headless --path . --quit`) needs a
+# loadable main scene — without one the engine refuses to run the project.
+_MAIN_TSCN = """\
+[gd_scene format=3 uid="uid://main"]
+
+[node name="Main" type="Node"]
+"""
+
+_GODOT_GITIGNORE = """\
+.godot/
+*.translation
+"""
+
+_GD_TESTS_README = """\
+# tests
+
+Reference runner: **gdUnit4** (vendored addon).
+
+1. Vendor it once: copy or `git clone` gdUnit4 into `addons/gdUnit4/`
+   (editor asset library, or `git clone https://github.com/MikeSchulze/gdUnit4`.
+2. Run: `./addons/gdUnit4/runtest.sh -a res://tests` — exit code is the gate.
+3. Tests are `tests/test_*.gd` extending `GdUnitTestSuite`.
+
+Until the addon is vendored, the harness gate runs the engine smoke-load:
+`godot --headless --path . --quit`.
+
+GUT alternative: vendor `addons/gut/`, tests extend `GutTest`, run
+`godot --headless -s addons/gut/gut_cmdln.gd -gtest=res://tests -gexit`.
+Never mix runners in one project.
+"""
+
+
+def _godot_project_file(project_name: str) -> str:
+    return (
+        "; Engine configuration file.\n"
+        "config_version=5\n"
+        "\n"
+        "[application]\n"
+        "\n"
+        f'config/name="{project_name}"\n'
+        'config/features=PackedStringArray("4.7")\n'
+        'run/main_scene="res://ui/main.tscn"\n'
+    )
 
 
 def stack_scaffold_files(language: str, project_name: str) -> dict[str, str]:
@@ -214,6 +259,24 @@ def stack_scaffold_files(language: str, project_name: str) -> dict[str, str]:
             ),
             "tests/smoke.rs": _SMOKE_RS,
         }
+    if language == "gdscript":
+        scaffold = {
+            "project.godot": _godot_project_file(project_name),
+            "ui/main.tscn": _MAIN_TSCN,
+            ".gitignore": _GODOT_GITIGNORE,
+            "tests/README.md": _GD_TESTS_README,
+        }
+        # House directories are empty on a greenfield project; .gitkeep keeps
+        # them in the initial commit (git does not track empty directories).
+        for keepfile in (
+            "core/defs/.gitkeep",
+            "app/.gitkeep",
+            "data/.gitkeep",
+            "locale/.gitkeep",
+            "assets/.gitkeep",
+        ):
+            scaffold[keepfile] = ""
+        return scaffold
     return {}
 
 
@@ -241,9 +304,7 @@ def seed_first_feature(project: Path) -> dict[str, object] | None:
         (line.strip() for line in concept.splitlines() if line.strip()), "Projecte inicial"
     )
     title = re.sub(r"^#+\s*", "", first_line)[:100]
-    slug = (
-        re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:60] or "initial_concept"
-    )
+    slug = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:60] or "initial_concept"
     feature = {
         "id": 1,
         "name": slug,
