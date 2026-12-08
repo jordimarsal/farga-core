@@ -500,6 +500,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # The CLI is streamed by clients (the farga wizard log, CI runners): stdout
+    # becomes line-buffered so every print lands as it happens even when stdout
+    # is a pipe (CPython block-buffers pipes by default).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     args = build_parser().parse_args(argv)
     rc: int = args.fn(args)
     return rc
