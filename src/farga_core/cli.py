@@ -322,6 +322,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     return subprocess.run(cmd, check=False).returncode
 
 
+def cmd_slice(args: argparse.Namespace) -> int:
+    _manifest_or_refuse(Path(args.manifest) if args.manifest else None)
+    cmd = [_buildwright_bin(), "harness", "slice"]
+    if args.apply:
+        cmd.append("--apply")
+    return subprocess.run(cmd, check=False).returncode
+
+
 def cmd_apply(args: argparse.Namespace) -> int:
     _, manifest = _manifest_or_refuse(Path(args.manifest) if args.manifest else None)
     proposal_path = Path(manifest.routing.proposal)
@@ -484,6 +492,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--manifest")
     s.add_argument("--yes", action="store_true", help="skip buildwright's confirmation")
     s.set_defaults(fn=cmd_apply)
+
+    s = sub.add_parser(
+        "slice",
+        help="slice the concept into a proposed feature list (buildwright passthrough)",
+    )
+    s.add_argument(
+        "--apply",
+        action="store_true",
+        help="merge the proposal into harness/feature_list.json",
+    )
+    s.add_argument("--manifest")
+    s.set_defaults(fn=cmd_slice)
 
     s = sub.add_parser("gate", help="gate passthrough with the same binary `run` uses")
     s.add_argument("action", choices=("approve", "reject", "fix"))

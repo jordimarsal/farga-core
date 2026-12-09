@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import shlex
 from pathlib import Path
@@ -310,3 +311,42 @@ def test_gate_passthrough_forwards_feature(tmp_path, monkeypatch):
         "panel_board",
         "evidence",
     ]
+
+
+def test_slice_passthrough_forwards_to_buildwright(tmp_path, monkeypatch):
+    """`farga-core slice` delegates to `buildwright harness slice` from the
+    project root; --apply is forwarded."""
+
+    from farga_core.cli import cmd_slice
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "farga.yaml").write_text(
+        "apiVersion: farga/v0\n"
+        "concept:\n  status: drafted\n"
+        "models:\n  planner: local/p\n  worker: local/w\n  reviewer: local/r\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(project)
+    monkeypatch.setattr("farga_core.cli._buildwright_bin", lambda: "/fake/bin/buildwright")
+    captured: dict[str, object] = {}
+
+    def fake_run(cmd, **kwargs):
+        captured["cmd"] = cmd
+        captured["cwd"] = kwargs.get("cwd")
+
+        class Result:
+            returncode = 0
+
+        return Result()
+
+    monkeypatch.setattr("farga_core.cli.subprocess.run", fake_run)
+    args = argparse.Namespace(manifest=None, apply=False)
+    assert cmd_slice(args) == 0
+    # no explicit cwd: the child inherits the process cwd (the project root,
+    # guaranteed by the caller chdir in tests / the CLI's contract)
+    assert captured["cmd"] == ["/fake/bin/buildwright", "harness", "slice"]
+
+    args = argparse.Namespace(manifest=None, apply=True)
+    assert cmd_slice(args) == 0
+    assert captured["cmd"][-1] == "--apply"
